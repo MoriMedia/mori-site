@@ -278,6 +278,44 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .form-msg { font-size: 15px; color: var(--muted); }
 .form-msg.ok { color: #4ade80; }
 .form-msg.err { color: #ff8a6b; }
+/* Partner logos under the opening */
+.logo-strip { display: grid; gap: 14px; }
+.logo-strip ul { list-style: none; display: grid; grid-template-columns: repeat(9, 1fr); gap: 10px; }
+.logo-strip li { background: #fff; border-radius: 10px; height: 52px; padding: 8px 10px; display: grid; place-items: center; overflow: hidden; color: #17171c; font-weight: 700; font-size: 14px; text-align: center; line-height: 1.1; }
+.logo-strip img { width: 100%; height: 100%; min-height: 0; object-fit: contain; display: block; }
+@media (max-width: 900px) { .logo-strip ul { grid-template-columns: repeat(3, 1fr); } }
+
+/* Phone: a contact button that stays in reach, and a shorter page */
+.work-bar { display: none; }
+@media (max-width: 760px) {
+  .work-bar { display: block; position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); background: rgba(14,14,17,.94); border-top: 1px solid var(--line); transform: translateY(110%); visibility: hidden; transition: transform .2s, visibility .2s; }
+  .work-bar.on { transform: none; visibility: visible; }
+  .work-bar .btn { width: 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .work-bar { transition: none; } }
+@media (max-width: 560px) {
+  header.top .wrap { padding-top: 14px; padding-bottom: 12px; gap: 6px; }
+  nav.links { width: 100%; justify-content: space-between; gap: 8px; }
+  nav.links a { padding: 6px 0; }
+  nav.links a.extra-link { display: none; }
+  .hero { padding: 32px 0 32px; gap: 30px; }
+  .hero-grid { gap: 30px; }
+  section { padding: 40px 0; }
+  .sec-head { margin-bottom: 20px; }
+  .contact { padding: 44px 0; }
+  .stat { padding: 16px; }
+  .platforms { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .plat { padding: 14px; align-content: start; }
+  .plat .pn { font-size: 17px; }
+  .plat .ph { display: none; }
+  .rate { padding: 18px; gap: 6px; }
+  .steps { grid-template-columns: 1fr 1fr; gap: 20px 14px; }
+  .step h3 { font-size: 17px; }
+  .ptiles { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ptile { grid-template-columns: 1fr; grid-template-rows: none; padding: 14px; row-gap: 4px; align-content: start; }
+  .plogo { display: none; }
+  .pname { font-size: 18px; }
+}
 </style>
 <!-- Visitor tracking: paste your Google Analytics 4 ID (looks like G-XXXXXXXXXX) between the quotes below. -->
 <script>
@@ -301,10 +339,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   <div class="wrap">
     <a class="mark" href="#top" aria-label="Mori">MORI <span class="tally">ON AIR</span></a>
     <nav class="links" aria-label="Sections">
-      <a href="#about">About</a>
-      <a href="#ad-reads">How it works</a>
+      <a class="extra-link" href="#about">About</a>
+      <a class="extra-link" href="#ad-reads">How it works</a>
       <a href="#audience">Audience</a>
-      <a href="#platforms">Platforms</a>
+      <a class="extra-link" href="#platforms">Platforms</a>
       <a href="#rates">Rates</a>
       <a href="#partners">Partners</a>
       <a href="#contact">Contact</a>
@@ -336,7 +374,20 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
         <p class="player-alt">Playing now, muted. <a href="https://www.youtube.com/watch?v=QUptQU6gfeI">Watch the full episode on YouTube</a></p>
       </div>
       </div>
-
+      <div class="logo-strip" id="logo-strip">
+        <div class="label label-green">Past partners</div>
+        <ul>
+          <li><img src="logos/chime.svg" alt="Chime" onerror="this.parentNode.textContent=this.alt"></li>
+          <li><img src="logos/nordvpn.svg" alt="NordVPN" onerror="this.parentNode.textContent=this.alt"></li>
+          <li><img src="logos/morgan-morgan.png" alt="Morgan &amp; Morgan" onerror="this.parentNode.textContent=this.alt"></li>
+          <li><img referrerpolicy="no-referrer" src="https://lh3.googleusercontent.com/d/1rQZuDujPVe-izBcMhSXOK6JVVcb_9d8s=w600" alt="Scentbird" onerror="this.parentNode.textContent=this.alt"></li>
+          <li><img src="logos/cyberghost.svg" alt="CyberGhost" onerror="this.parentNode.textContent=this.alt"></li>
+          <li><img src="logos/current.png" alt="Current" onerror="this.parentNode.textContent=this.alt"></li>
+          <li><img src="logos/aura.png" alt="Aura" onerror="this.parentNode.textContent=this.alt"></li>
+          <li><img src="logos/protonvpn.svg" alt="ProtonVPN" onerror="this.parentNode.textContent=this.alt"></li>
+          <li><img src="logos/freecash.png" alt="Freecash" onerror="this.parentNode.textContent=this.alt"></li>
+        </ul>
+      </div>
     </div>
   </div>
 
@@ -377,7 +428,6 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
         <ul class="facts">
           <li><b>~6</b> episodes a week</li>
           <li><b>20–45</b> minute episodes</li>
-          <li><b>On camera</b> since Sept 2026</li>
         </ul>
       </div>
     </div>
@@ -561,6 +611,8 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   </div>
 </main>
 
+<div class="work-bar" id="work-bar"><a class="btn primary" data-track="work_with_mori" href="#contact">Work with Mori</a></div>
+
 <footer>
   <div class="wrap">
     <span>© 2026 Mori</span>
@@ -655,6 +707,17 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
     if (!el) return;
     window.track(el.getAttribute("data-track"), { where: el.getAttribute("data-where") || "", link: el.getAttribute("href") || "", label: (el.textContent || "").trim().slice(0, 80) });
   });
+
+  // Phone button: shown between the opening and the contact section.
+  var bar = document.getElementById("work-bar"), heroCtas = document.querySelector(".hero .ctas"), contact = document.getElementById("contact");
+  if (bar && heroCtas && contact) {
+    var showBar = function () {
+      bar.classList.toggle("on", heroCtas.getBoundingClientRect().bottom < 0 && contact.getBoundingClientRect().top > window.innerHeight * 0.75);
+    };
+    window.addEventListener("scroll", showBar, { passive: true });
+    window.addEventListener("resize", showBar);
+    showBar();
+  }
 
   // Contact form: submits to Netlify Forms without leaving the page
   var form = document.getElementById("brand-form");
