@@ -671,13 +671,23 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
       if (form.elements._honey.value) { return; }
       var data = {}; new FormData(form).forEach(function (v, k) { data[k] = v; });
       if (data.email) data._replyto = data.email;
+      // The form service can take minutes. After 15 seconds, keep trying but also offer a ready-written email.
+      var offerEmail = function (text) {
+        var body = ["Name: " + (data.name || ""), "Email: " + (data.email || ""), "Brand or agency: " + (data.brand || ""), "Budget: " + (data.budget || ""), "Looking for: " + (data.type || ""), "", data.message || ""].join("\r\n");
+        var link = document.createElement("a");
+        link.href = "mailto:mori@partnerwithmori.com?subject=" + encodeURIComponent("Sponsorship inquiry") + "&body=" + encodeURIComponent(body.slice(0, 1500));
+        link.textContent = "Email it to mori@partnerwithmori.com";
+        msg.textContent = text + " "; msg.appendChild(link);
+      };
+      var timer = setTimeout(function () { offerEmail("Still sending, please keep this page open. In a hurry?"); }, 15000);
       fetch("https://formsubmit.co/ajax/morimediabusiness@gmail.com", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) !== "true") throw new Error(j.message || r.status); }); })
         .then(function () {
+          clearTimeout(timer);
           window.track("form_submit", { budget: form.elements.budget.value || "", type: form.elements.type.value || "" });
           form.reset(); msg.className = "form-msg ok"; msg.textContent = "Thanks, your brief is in. Mori's team will reply by email.";
         })
-        .catch(function () { msg.className = "form-msg err"; msg.textContent = "That didn't send. Please email mori@partnerwithmori.com instead."; })
+        .catch(function () { clearTimeout(timer); msg.className = "form-msg err"; offerEmail("We couldn't confirm that your brief was sent."); })
         .finally(function () { btn.disabled = false; });
     });
   }
