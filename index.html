@@ -524,11 +524,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
         <span class="copied" id="copy-foot-msg" aria-live="polite"></span>
       </div>
 
-      <form class="cform" id="brand-form" name="brand-inquiry" method="POST" action="https://formsubmit.co/morimediabusiness@gmail.com">
-        <input type="hidden" name="_subject" value="New brand brief (brand-inquiry) from the landing page">
-        <input type="hidden" name="_template" value="table">
-        <input type="hidden" name="_captcha" value="false">
-        <p class="hp"><label for="f-honey">Leave this empty</label><input id="f-honey" name="_honey" tabindex="-1" autocomplete="off"></p>
+      <form class="cform" id="brand-form" name="brand-inquiry" method="POST" action="https://api.web3forms.com/submit">
+        <input type="hidden" name="access_key" value="d1b46080-31fa-4e1a-8fe7-a640296593c0">
+        <input type="hidden" name="subject" value="New brand brief (brand-inquiry) from the landing page">
+        <p class="hp"><label for="f-honey">Leave this empty</label><input id="f-honey" name="botcheck" tabindex="-1" autocomplete="off"></p>
         <h3>Or send a quick brief</h3>
         <div class="row2">
           <div class="field"><label for="f-name">Your name</label><input id="f-name" name="name" required autocomplete="name"></div>
@@ -668,10 +667,10 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
         return;
       }
       btn.disabled = true; msg.className = "form-msg"; msg.textContent = "Sending...";
-      if (form.elements._honey.value) { return; }
+      if (form.elements.botcheck.value) { return; }
       var data = {}; new FormData(form).forEach(function (v, k) { data[k] = v; });
-      if (data.email) data._replyto = data.email;
-      // The form service can take minutes. After 15 seconds, keep trying but also offer a ready-written email.
+      delete data.botcheck;
+      // The form service can be slow. After 15 seconds, keep trying but also offer a ready-written email.
       var offerEmail = function (text) {
         var body = ["Name: " + (data.name || ""), "Email: " + (data.email || ""), "Brand or agency: " + (data.brand || ""), "Budget: " + (data.budget || ""), "Looking for: " + (data.type || ""), "", data.message || ""].join("\r\n");
         var link = document.createElement("a");
@@ -680,7 +679,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
         msg.textContent = text + " "; msg.appendChild(link);
       };
       var timer = setTimeout(function () { offerEmail("Still sending, please keep this page open. In a hurry?"); }, 15000);
-      fetch("https://formsubmit.co/ajax/morimediabusiness@gmail.com", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) })
+      fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok || String(j.success) !== "true") throw new Error(j.message || r.status); }); })
         .then(function () {
           clearTimeout(timer);
