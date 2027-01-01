@@ -241,9 +241,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .partners-band { background: #0b1710; border-top: 1px solid #1f3a29; border-bottom: 1px solid #1f3a29; }
 .label-green { color: #4ade80; }
 .green { color: #4ade80; }
-.ptiles { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-@media (max-width: 860px) { .ptiles { grid-template-columns: 1fr 1fr; } }
-@media (max-width: 480px) { .ptiles { grid-template-columns: 1fr; } }
+.ptiles { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 14px; }
 .ptile { display: grid; grid-template-columns: 124px 1fr; grid-template-rows: auto auto; column-gap: 14px; align-items: center; padding: 18px; border-radius: 14px; background: #10241a; border: 1px solid #2c5a3d; box-shadow: inset 0 0 0 1px rgba(74,222,128,.04); transition: border-color .15s, transform .15s; }
 .ptile:hover { border-color: #4ade80; transform: translateY(-2px); }
 @media (prefers-reduced-motion: reduce) { .ptile:hover { transform: none; } }
@@ -275,7 +273,9 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
 .field textarea { resize: vertical; }
 .field input:focus, .field select:focus, .field textarea:focus { outline: 2px solid var(--tally); outline-offset: 1px; border-color: transparent; }
 .hp { position: absolute; left: -9999px; }
-.form-msg { font-size: 15px; color: var(--muted); }
+.form-msg { font-size: 15px; color: var(--muted); min-width: 0; overflow-wrap: anywhere; }
+.form-msg .btn { display: block; margin-top: 10px; }
+.form-msg textarea { display: block; width: 100%; margin-top: 8px; font: inherit; }
 .form-msg.ok { color: #4ade80; }
 .form-msg.err { color: #ff8a6b; }
 /* Partner logos under the opening */
@@ -306,7 +306,7 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   .stat { padding: 16px; }
   .platforms { grid-template-columns: 1fr 1fr; gap: 10px; }
   .plat { padding: 14px; align-content: start; }
-  .plat .pn { font-size: 17px; }
+  .plat .pn { font-size: 17px; flex-wrap: wrap; row-gap: 0; }
   .plat .ph { display: none; }
   .rate { padding: 18px; gap: 6px; }
   .steps { grid-template-columns: 1fr 1fr; gap: 20px 14px; }
@@ -315,6 +315,14 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
   .ptile { grid-template-columns: 1fr; grid-template-rows: none; padding: 14px; row-gap: 4px; align-content: start; }
   .plogo { display: none; }
   .pname { font-size: 18px; }
+}
+@media (max-width: 359px) {
+  .unmute { top: auto; bottom: 12px; }
+  .bar-row { grid-template-columns: 112px 1fr 40px; gap: 8px; }
+}
+@media (max-width: 319px) {
+  .wrap { padding-inline: 12px; }
+  .ptile { padding-inline: 8px; }
 }
 </style>
 <!-- Visitor tracking: paste your Google Analytics 4 ID (looks like G-XXXXXXXXXX) between the quotes below. -->
@@ -737,9 +745,40 @@ footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wr
       var offerEmail = function (text) {
         var body = ["Name: " + (data.name || ""), "Email: " + (data.email || ""), "Brand or agency: " + (data.brand || ""), "Budget: " + (data.budget || ""), "Looking for: " + (data.type || ""), "", data.message || ""].join("\r\n");
         var link = document.createElement("a");
-        link.href = "mailto:mori@partnerwithmori.com?subject=" + encodeURIComponent("Sponsorship inquiry") + "&body=" + encodeURIComponent(body.slice(0, 1500));
-        link.textContent = "Email it to mori@partnerwithmori.com";
-        msg.textContent = text + " "; msg.appendChild(link);
+        var address = "mailto:mori@partnerwithmori.com?subject=Sponsorship%20inquiry";
+        var draft = address + "&body=" + encodeURIComponent(body);
+        msg.textContent = text + " ";
+        // Keep mail links short without dropping any part of the brief.
+        if (draft.length <= 1800) {
+          link.href = draft;
+          link.textContent = "Email it to mori@partnerwithmori.com";
+          msg.appendChild(link);
+          return;
+        }
+        link.href = address;
+        link.textContent = "mori@partnerwithmori.com";
+        msg.append("Copy your full brief and paste it into an email to ", link, ".");
+        var copy = document.createElement("button");
+        copy.type = "button";
+        copy.className = "btn";
+        copy.textContent = "Copy full brief";
+        copy.addEventListener("click", async function () {
+          try {
+            await navigator.clipboard.writeText(body);
+            copy.textContent = "Brief copied";
+          } catch (err) {
+            if (!msg.contains(copy)) return;
+            var field = document.createElement("textarea");
+            field.readOnly = true;
+            field.rows = 5;
+            field.value = body;
+            field.setAttribute("aria-label", "Full brief to copy");
+            copy.replaceWith(" Select and copy the text below.", field);
+            field.focus();
+            field.select();
+          }
+        });
+        msg.appendChild(copy);
       };
       var timer = setTimeout(function () { offerEmail("Still sending, please keep this page open. In a hurry?"); }, 15000);
       fetch("https://api.web3forms.com/submit", { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(data) })
